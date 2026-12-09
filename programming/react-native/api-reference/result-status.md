@@ -1,8 +1,8 @@
 ---
 layout: default-layout
 title: EnumResultStatus - Dynamsoft MRZ Scanner React Native Edition
-description: EnumResultStatus of DynamsoftMRZScanner React Native is an enumeration class that defines the result status of the MRZScanResult.
-keywords: MRZScanner, MRZScanResult
+description: EnumResultStatus of DynamsoftMRZScanner React Native is an enumeration that defines the result status of the MRZScanResult.
+keywords: MRZScanner, MRZScanResult, result status, React Native
 needAutoGenerateSidebar: true
 needGenerateH3Content: true
 breadcrumbText: EnumResultStatus
@@ -10,25 +10,24 @@ breadcrumbText: EnumResultStatus
 
 # EnumResultStatus
 
-`EnumResultStatus` is a enumeration class that defines the result status of the `MRZScanResult`.
+`EnumResultStatus` is an enumeration that defines the status of an [`MRZScanResult`](mrz-scan-result.md).
 
 ## Definition
 
-*Assembly:* dynamsoft-mrz-scanner-bundle-react-native
+*Package:* dynamsoft-mrz-scanner-bundle-react-native
 
 ```ts
-enum EnumResultStatus
-{
-    RS_FINISHED,
-    RS_CANCELED,
-    RS_EXCEPTION
+enum EnumResultStatus {
+  RS_FINISHED = 0,
+  RS_CANCELED = 1,
+  RS_EXCEPTION = 2,
 }
 ```
 
 ## Members
 
-| Member | Description |
-| ------ | ----------- |
-| `RS_FINISHED` | The MRZ scanning process was a success and the MRZ result has been received. |
-| `RS_CANCELED` | The MRZ scanning process was cancelled by the user (usually by closing the UI using the close button). |
-| `RS_EXCEPTION` | Something went wrong during the barcode decoding process and an exception has been thrown. |
+| Member | Value | Description |
+| ------ | ----- | ----------- |
+| `RS_FINISHED` | 0 | The scan finished, and the result holds the parsed MRZ data. |
+| `RS_CANCELED` | 1 | The user closed the scanner before a scan finished, with the close button or, on Android, the system back gesture. |
+| `RS_EXCEPTION` | 2 | The scanner failed to start or failed during the scan. [`errorCode`](mrz-scan-result.md#errorcode) and [`errorString`](mrz-scan-result.md#errorstring) describe the failure. |

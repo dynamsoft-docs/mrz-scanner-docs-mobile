@@ -1,8 +1,8 @@
 ---
 layout: default-layout
 title: MRZData Class - Dynamsoft MRZ Scanner React Native Edition
-description: MRZData of DynamsoftMRZScanner React Native is a result class that contains the parsed MRZ information.
-keywords: MRZ, scanner, scan result
+description: MRZData of DynamsoftMRZScanner React Native is a result interface that contains the parsed MRZ information.
+keywords: MRZ, scanner, scan result, validation, React Native
 needAutoGenerateSidebar: true
 needGenerateH3Content: true
 breadcrumbText: MRZData
@@ -10,40 +10,42 @@ breadcrumbText: MRZData
 
 # MRZData
 
-`MRZData` is a result class that is used to represent the parsed MRZ information.
+`MRZData` contains the parsed MRZ information. It's the [`data`](mrz-scan-result.md#data) of a finished [`MRZScanResult`](mrz-scan-result.md).
 
 ## Definition
 
-*Assembly:* dynamsoft-mrz-scanner-bundle-react-native
+*Package:* dynamsoft-mrz-scanner-bundle-react-native
 
 ```ts
 interface MRZData
 ```
 
+The properties are optional in the type, but in every `MRZData` that [`MRZScanner.launch`](mrz-scanner.md#launch) returns, the string properties are set, as `""` when the MRZ lacks them, and so is `age`. The exceptions are [`personalNumber`](#personalnumber), [`optionalData1`](#optionaldata1) and [`optionalData2`](#optionaldata2), which are `undefined` when the document has none. Both rules are the same on Android and iOS.
+
 ## Properties
 
 | Property | Type | Description |
 | -------- | ---- | ----------- |
-| [`firstName`](#firstname) | *string* | The first name of the MRZ document holder. |
-| [`lastName`](#lastname) | *string* | The last name of the MRZ document holder. |
-| [`sex`](#sex) | *string* | The sex of the MRZ document holder. |
-| [`issuingState`](#issuingstate) | *string* | The issuing state (represented as the full name of the country/region) of the MRZ document. |
-| [`issuingStateRaw`](#issuingstateraw) | *string* | The raw ICAO issuing state code of the MRZ document. |
-| [`nationality`](#nationality) | *string* | The nationality (represented as the full name of the country/region) of the MRZ document holder. |
-| [`nationalityRaw`](#nationalityraw) | *string* | The raw ICAO nationality code of the MRZ document holder. |
-| [`dateOfBirth`](#dateofbirth) | *string* | The date of birth of the MRZ document holder. |
-| [`dateOfExpire`](#dateofexpire) | *string* | The expiry date of the MRZ document. |
-| [`documentType`](#documenttype) | *string* | The type of MRTD that the MRZ document is. |
-| [`documentNumber`](#documentnumber) | *string* | The MRZ document number. |
-| [`age`](#age) | *number* | The age of the MRZ document holder. |
-| [`mrzText`](#mrztext) | *string* | The raw unparsed text of the MRZ. |
-| [`personalNumber`](#personalnumber) | *string* | The personal number field on the MRZ document. |
-| [`optionalData1`](#optionaldata1) | *string* | The first optional data field on the MRZ document. |
-| [`optionalData2`](#optionaldata2) | *string* | The second optional data field on the MRZ document. |
+| [`firstName`](#firstname) | *string* | The first name of the document holder. |
+| [`lastName`](#lastname) | *string* | The last name of the document holder. |
+| [`sex`](#sex) | *string* | The sex of the document holder. |
+| [`issuingState`](#issuingstate) | *string* | The issuing state of the document. |
+| [`issuingStateRaw`](#issuingstateraw) | *string* | The raw ICAO issuing state code as it appears in the MRZ. |
+| [`nationality`](#nationality) | *string* | The nationality of the document holder. |
+| [`nationalityRaw`](#nationalityraw) | *string* | The raw ICAO nationality code as it appears in the MRZ. |
+| [`dateOfBirth`](#dateofbirth) | *string* | The date of birth of the document holder. |
+| [`dateOfExpire`](#dateofexpire) | *string* | The expiry date of the document. |
+| [`documentType`](#documenttype) | *string* | The type of MRZ document. |
+| [`documentNumber`](#documentnumber) | *string* | The document number. |
+| [`personalNumber`](#personalnumber) | *string* | The personal number, or `undefined` if absent. |
+| [`optionalData1`](#optionaldata1) | *string* | The first optional data field, or `undefined` if absent. |
+| [`optionalData2`](#optionaldata2) | *string* | The second optional data field, or `undefined` if absent. |
+| [`age`](#age) | *number* | The age of the document holder. |
+| [`mrzText`](#mrztext) | *string* | The raw text of the MRZ. |
 
 ### firstName
 
-Represents the first name of the MRZ document holder.
+The first name of the document holder.
 
 ```ts
 firstName?: string
@@ -51,7 +53,7 @@ firstName?: string
 
 ### lastName
 
-Represents the last name of the MRZ document holder.
+The last name of the document holder.
 
 ```ts
 lastName?: string
@@ -59,7 +61,7 @@ lastName?: string
 
 ### sex
 
-Represents the sex of the MRZ document holder.
+The sex of the document holder. Can be empty when the MRZ leaves it unspecified.
 
 ```ts
 sex?: string
@@ -67,7 +69,7 @@ sex?: string
 
 ### issuingState
 
-Represents the issuing state of the MRZ document, expressed as the full name of the country/region.
+The issuing state of the document, as the full name of the country or region.
 
 ```ts
 issuingState?: string
@@ -75,7 +77,7 @@ issuingState?: string
 
 ### issuingStateRaw
 
-Represents the raw ICAO issuing state code as it appears in the MRZ (e.g. `CAN`, `USA`), before conversion to a full country name.
+The raw ICAO issuing state code as it appears in the MRZ (e.g. `CAN`, `USA`), before conversion to a full country name.
 
 ```ts
 issuingStateRaw?: string
@@ -83,7 +85,7 @@ issuingStateRaw?: string
 
 ### nationality
 
-Represents the nationality of the MRZ document holder, expressed as the full name of the country/region.
+The nationality of the document holder, as the full name of the country or region.
 
 ```ts
 nationality?: string
@@ -91,7 +93,7 @@ nationality?: string
 
 ### nationalityRaw
 
-Represents the raw ICAO nationality code of the MRZ document holder (e.g. `CAN`, `USA`), before conversion to a full country name.
+The raw ICAO nationality code as it appears in the MRZ (e.g. `CAN`, `USA`), before conversion to a full country name.
 
 ```ts
 nationalityRaw?: string
@@ -99,7 +101,7 @@ nationalityRaw?: string
 
 ### dateOfBirth
 
-Represents the date of birth of the MRZ document holder.
+The date of birth of the document holder.
 
 ```ts
 dateOfBirth?: string
@@ -107,7 +109,7 @@ dateOfBirth?: string
 
 ### dateOfExpire
 
-Represents the expiry date of the MRZ document.
+The expiry date of the document.
 
 ```ts
 dateOfExpire?: string
@@ -115,7 +117,7 @@ dateOfExpire?: string
 
 ### documentType
 
-Represents the type of MRZ document.
+The type of MRZ document, for example `MRTD_TD3_PASSPORT`.
 
 ```ts
 documentType?: string
@@ -123,31 +125,15 @@ documentType?: string
 
 ### documentNumber
 
-Represents the MRZ document number.
+The document number.
 
 ```ts
 documentNumber?: string
 ```
 
-### age
-
-Represents the age of the MRZ document holder.
-
-```ts
-age?: number
-```
-
-### mrzText
-
-Represents the raw text of the MRZ.
-
-```ts
-mrzText?: string
-```
-
 ### personalNumber
 
-Represents the personal number field on the MRZ document (where present). This field is encoded on TD1 and TD3 documents and is empty when the document does not carry a personal number.
+The personal number, typically found on TD3 (passport) documents. `undefined` if the document has none.
 
 ```ts
 personalNumber?: string
@@ -155,7 +141,7 @@ personalNumber?: string
 
 ### optionalData1
 
-Represents the first optional data field on the MRZ document. Usage varies by issuing authority.
+The first optional data field. Its content depends on the document type and issuing authority. `undefined` if the document has none.
 
 ```ts
 optionalData1?: string
@@ -163,8 +149,78 @@ optionalData1?: string
 
 ### optionalData2
 
-Represents the second optional data field on the MRZ document. Usage varies by issuing authority.
+The second optional data field. Its content depends on the document type and issuing authority. `undefined` if the document has none.
 
 ```ts
 optionalData2?: string
+```
+
+### age
+
+The age of the document holder.
+
+```ts
+age?: number
+```
+
+### mrzText
+
+The raw text of the MRZ.
+
+```ts
+mrzText?: string
+```
+
+## Methods
+
+| Method | Description |
+| ------ | ----------- |
+| [`getFieldValidationStatus`](#getfieldvalidationstatus) | Returns the check-digit validation status of a parsed field. |
+
+### getFieldValidationStatus
+
+Returns whether a parsed field matched its check digit. A field that fails is still returned by its property, so you can accept it, re-scan, or ask for a correction.
+
+```ts
+getFieldValidationStatus?(fieldName: MRZValidatedField | (string & {})): EnumValidationStatus
+```
+
+**Parameter(s)**
+
+`fieldName`: The name of an `MRZData` property. TypeScript suggests the accepted names, which the package exports as the `MRZValidatedField` type:
+
+| `fieldName` | Corresponding property |
+| ----------- | ---------------------- |
+| `firstName` | [`firstName`](#firstname) |
+| `lastName` | [`lastName`](#lastname) |
+| `sex` | [`sex`](#sex) |
+| `issuingState` | [`issuingState`](#issuingstate) |
+| `nationality` | [`nationality`](#nationality) |
+| `dateOfBirth` | [`dateOfBirth`](#dateofbirth) |
+| `dateOfExpire` | [`dateOfExpire`](#dateofexpire) |
+| `documentNumber` | [`documentNumber`](#documentnumber) |
+| `mrzText` | [`mrzText`](#mrztext) |
+| `optionalData1` | [`optionalData1`](#optionaldata1) |
+| `optionalData2` | [`optionalData2`](#optionaldata2) |
+| `personalNumber` | [`personalNumber`](#personalnumber) |
+
+**Return Value**
+
+An [`EnumValidationStatus`](validation-status.md): `VS_NONE` (0) if the field has no validation, `VS_SUCCEEDED` (1) or `VS_FAILED` (2). An unrecognized name, including one in the wrong case such as `"DateOfBirth"`, returns `VS_NONE`. The method never throws.
+
+**Remarks**
+
+- `dateOfBirth`, `dateOfExpire` and `mrzText` combine several MRZ fields and return the worst status among them: `VS_FAILED` if any failed, otherwise `VS_SUCCEEDED` if any passed.
+- Every `MRZData` that `MRZScanner.launch` returns has this method. It's optional in the type only, so that code building its own `MRZData` objects keeps compiling; call it with `?.` or check for it first.
+- The method isn't a data property, so `JSON.stringify` leaves it out, and a copy made with the spread operator or rebuilt from JSON doesn't have it. Keep the original result object, or record the statuses you need, before copying or serializing the data.
+
+**Example**
+
+```ts
+import {EnumValidationStatus} from 'dynamsoft-mrz-scanner-bundle-react-native';
+
+const data = result.data;
+if (data?.getFieldValidationStatus?.('documentNumber') === EnumValidationStatus.VS_FAILED) {
+  // Accept the value, re-scan, or ask for a correction.
+}
 ```

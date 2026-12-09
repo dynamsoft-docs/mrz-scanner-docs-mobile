@@ -1,7 +1,7 @@
 ---
 layout: default-layout
 title: MRZScanConfig Class - Dynamsoft MRZ Scanner React Native Edition
-description: MRZScanConfig of DynamsoftMRZScanner React Native is the class that defines the configurations for MRZ scanning.
+description: MRZScanConfig of DynamsoftMRZScanner React Native is the interface that defines the configurations for MRZ scanning.
 keywords: MRZ, scanner, config, React Native
 needAutoGenerateSidebar: true
 needGenerateH3Content: true
@@ -10,51 +10,58 @@ breadcrumbText: MRZScanConfig
 
 # MRZScanConfig
 
-`MRZScanConfig` is responsible for the configuration of the MRZ Scanner, from assigning the MRZ Scanner license to configuring the supported document types, along with other customizations.
+`MRZScanConfig` defines the configurations for MRZ scanning. Pass it to [`MRZScanner.launch`](mrz-scanner.md#launch).
 
 > [!NOTE]
-> If you are wondering about the different ways you can customize the MRZ Scanner, please refer to the [MRZ Scanner Customization Guide](../user-guide/customize-mrz-scanner.md).
+> [Customizing the MRZ Scanner](../user-guide/customize-mrz-scanner.md) shows these options in context.
 
 ## Definition
 
-*Assembly:* dynamsoft-mrz-scanner-bundle-react-native
+*Package:* dynamsoft-mrz-scanner-bundle-react-native
 
 ```ts
 interface MRZScanConfig
 ```
 
+Every property is optional. A property you leave out keeps the default given below, which is the same on Android and iOS.
+
 ## Properties
 
 | Property | Type | Description |
 | -------- | ---- | ----------- |
-| [`license`](#license) | *string* | Represents the MRZ Scanner license string. |
-| [`templateFile`](#templatefile) | *string* | Specifies the template configuration that defines the various MRZ Scanner parameters. |
-| [`templateNodeRequire`](#templatenoderequire) | *NodeRequire* | Supplies a `require`-resolved template object when loading the template from a bundled JSON asset. |
-| [`documentType`](#documenttype) | [*EnumDocumentType*](document-type.md) | Specifies the type of document (ID or Passport) that the MRZ Scanner will recognize. |
-| [`isTorchButtonVisible`](#istorchbuttonvisible) | *boolean* | Represents the visibility status of the torch button. |
-| [`isBeepEnabled`](#isbeepenabled) | *boolean* | Determines whether a beep sound is triggered upon a successful MRZ scan. |
-| [`isBeepButtonVisible`](#isbeepbuttonvisible) | *boolean* | Represents the visibility status of the beep toggle button. |
-| [`isCloseButtonVisible`](#isclosebuttonvisible) | *boolean* | Represents the visibility status of the close button. |
-| [`isGuideFrameVisible`](#isguideframevisible) | *boolean* | Represents the visibility status of the guide frame on the display. |
-| [`isCameraToggleButtonVisible`](#iscameratogglebuttonvisible) | *boolean* | Specifies whether the camera toggle button is displayed or not. |
-| [`isVibrateEnabled`](#isvibrateenabled) | *boolean* | Controls the scanner's ability to make the scanning device vibrate upon a successful MRZ scan. |
-| [`isVibrateButtonVisible`](#isvibratebuttonvisible) | *boolean* | Represents the visibility status of the vibrate toggle button. |
-| [`isFormatSelectorVisible`](#isformatselectorvisible) | *boolean* | Represents the visibility status of the document format selector. |
-| [`returnDocumentImage`](#returndocumentimage) | *boolean* | Specifies whether the scanner captures and returns a cropped document image. |
-| [`returnOriginalImage`](#returnoriginalimage) | *boolean* | Specifies whether the scanner captures and returns the full camera frame. |
-| [`returnPortraitImage`](#returnportraitimage) | *boolean* | Specifies whether the scanner extracts and returns a portrait image from the document. |
+| [`license`](#license) | *string* | The license string. |
+| [`templateFile`](#templatefile) | *string* | The template as a file path or a JSON string. |
+| [`templateNodeRequire`](#templatenoderequire) | *object* | The template as a JSON object, for example from `require('./MyTemplate.json')`. |
+| [`documentType`](#documenttype) | [*EnumDocumentType*](document-type.md) | The document type to scan, such as ID cards or passports. |
+| [`isTorchButtonVisible`](#istorchbuttonvisible) | *boolean* | The visibility of the torch button. |
+| [`isBeepEnabled`](#isbeepenabled) | *boolean* | Whether a beep plays when an MRZ is scanned. |
+| [`isVibrateEnabled`](#isvibrateenabled) | *boolean* | Whether the device vibrates when an MRZ is scanned. |
+| [`isCloseButtonVisible`](#isclosebuttonvisible) | *boolean* | The visibility of the close button. |
+| [`isGuideFrameVisible`](#isguideframevisible) | *boolean* | The visibility of the guide frame. |
+| [`isCameraToggleButtonVisible`](#iscameratogglebuttonvisible) | *boolean* | The visibility of the camera toggle button. |
+| [`isBeepButtonVisible`](#isbeepbuttonvisible) | *boolean* | The visibility of the beep toggle button. |
+| [`isVibrateButtonVisible`](#isvibratebuttonvisible) | *boolean* | The visibility of the vibrate toggle button. |
+| [`isFormatSelectorVisible`](#isformatselectorvisible) | *boolean* | The visibility of the document format selector. |
+| [`returnDocumentImage`](#returndocumentimage) | *boolean* | Whether the scan result includes the cropped document images. |
+| [`returnPortraitImage`](#returnportraitimage) | *boolean* | Whether the scan result includes the portrait image. |
+| [`returnOriginalImage`](#returnoriginalimage) | *boolean* | Whether the scan result includes the original full-frame images. |
+| [`isCameraPermissionPromptEnabled`](#iscamerapermissionpromptenabled) | *boolean* | Whether the scanner shows its own prompt when camera access is unavailable. |
 
 ### license
 
-The license key is the only property whose ***value must be specified when instantiating the MRZ Scanner instance***. If the license is undefined, invalid, or expired, the MRZ Scanner cannot proceed with scanning, and instead displays a pop-up error message instructing the user to contact the app administrator to resolve this license issue.
+The license string. A valid license is required to scan.
 
 ```ts
 license?: string
 ```
 
+**Remarks**
+
+An empty or blank string counts as not set. If the license is missing, invalid or expired, the scan ends with `RS_EXCEPTION`, and [`errorString`](mrz-scan-result.md#errorstring) gives the reason. See [License Initialization](../user-guide/license-activation.md).
+
 ### templateFile
 
-Specifies the template configuration with a file path or a JSON string that defines the various MRZ Scanner parameters. These specialized templates are usually used for very specific and customized scanning scenarios. 
+The template as a file path or a JSON string. Not set by default, which uses the built-in template.
 
 ```ts
 templateFile?: string
@@ -62,23 +69,32 @@ templateFile?: string
 
 **Remarks**
 
-The MRZ Scanner comes with a default template file, but you may choose to use a custom template to target specialized use cases. We recommend contacting the [Dynamsoft Technical Support Team](https://www.dynamsoft.com/company/contact/) for assistance with template customization.
+- A value starting with `{` or `[` is read as inline JSON. Whitespace around it is ignored.
+- Any other value is passed to the scanner as a file path on the device.
+- An empty or blank string, or an empty JSON object (`{}`), counts as not set.
+
+If the template can't be loaded, the scan ends with `RS_EXCEPTION` and a Capture Vision error code.
+
+A custom template replaces the built-in ones, so [`documentType`](#documenttype) has no effect, and on iOS the format selector is hidden.
+
+We recommend contacting the [Dynamsoft Technical Support Team](https://www.dynamsoft.com/company/contact/){:target="_blank"} for help with template customization.
 
 ### templateNodeRequire
 
-Supplies a template configuration as a `require`-resolved object, which is the standard way to load a bundled JSON asset in a React Native app (Metro resolves `require('./my-template.json')` at build time). The MRZ Scanner stringifies the resolved object and uses it as the template when `templateFile` is not set.
+The template as a JSON object. This is how you bundle a template with the app: Metro resolves `require('./MyTemplate.json')` to the parsed object at build time, and the scanner receives it as inline JSON. Not set by default.
 
 ```ts
-templateNodeRequire?: NodeRequire
+templateNodeRequire?: object
 ```
 
 **Remarks**
 
-Use `templateFile` when you have a template as a JSON string or a file path, and `templateNodeRequire` when you want Metro to bundle a template JSON alongside your app code. If both are provided, `templateFile` takes precedence.
+- Used only when [`templateFile`](#templatefile) is not set. If both are set, `templateFile` wins.
+- Typed `object` since 3.6.2000; it was `NodeRequire`. The change only widens the type, so code that compiled before still compiles.
 
 ### documentType
 
-Specifies the type of document that the MRZ Scanner will recognize, represented as a [`EnumDocumentType`](document-type.md). This property accepts values defined in the EnumDocumentType such as `EnumDocumentType.DT_ALL` (TD1/2/3), `EnumDocumentType.DT_ID` (TD1/2), or `EnumDocumentType.DT_PASSPORT` (TD3).
+The document type to scan, such as ID cards or passports. `EnumDocumentType.DT_ALL` by default.
 
 ```ts
 documentType?: EnumDocumentType
@@ -86,11 +102,11 @@ documentType?: EnumDocumentType
 
 **Remarks**
 
-If you would like to learn more about the supported document types, please refer to the [Supported Document Types](../user-guide/index.md#supported-document-types) section of the user guide.
+See [Supported Document Types](../user-guide/index.md#supported-document-types). Ignored when a custom template is set.
 
 ### isTorchButtonVisible
 
-Determines whether the torch (flashlight) toggle button is visible on the scanning interface. Set to true to allow users to switch the device's flashlight on or off during MRZ scanning.
+The visibility of the torch button, which turns the flashlight on or off. Visible by default.
 
 ```ts
 isTorchButtonVisible?: boolean
@@ -98,31 +114,35 @@ isTorchButtonVisible?: boolean
 
 ### isBeepEnabled
 
-Determines whether a beep sound is triggered upon a successful MRZ scan. When enabled (true), the scanner will play a sound to provide audible feedback.
+Whether a beep plays when an MRZ is scanned. Disabled by default.
 
 ```ts
 isBeepEnabled?: boolean
 ```
 
-### isBeepButtonVisible
+### isVibrateEnabled
 
-Determines whether the beep toggle button is visible on the scanning interface. When visible, users can enable or disable the beep sound themselves during scanning.
+Whether the device vibrates when an MRZ is scanned. Disabled by default.
 
 ```ts
-isBeepButtonVisible?: boolean
+isVibrateEnabled?: boolean
 ```
 
 ### isCloseButtonVisible
 
-Controls the visibility of the close button on the scanner's UI. If true, a close button will be displayed allowing users to exit the MRZ scanning interface.
+The visibility of the close button. Visible by default.
 
 ```ts
 isCloseButtonVisible?: boolean
 ```
 
+**Remarks**
+
+Closing the scanner ends the scan with `RS_CANCELED`. On Android, the system back gesture does the same.
+
 ### isGuideFrameVisible
 
-Represents the visibility status of the guide frame on the display.
+The visibility of the guide frame. Visible by default. Only the area inside the frame is scanned; when the frame is hidden, the whole camera preview is scanned.
 
 ```ts
 isGuideFrameVisible?: boolean
@@ -130,23 +150,23 @@ isGuideFrameVisible?: boolean
 
 ### isCameraToggleButtonVisible
 
-Specifies whether the camera toggle button is displayed. This button lets users switch between available cameras (e.g., front and rear).
+The visibility of the camera toggle button, which switches between the rear and front cameras. Visible by default.
 
 ```ts
 isCameraToggleButtonVisible?: boolean
 ```
 
-### isVibrateEnabled
+### isBeepButtonVisible
 
-Controls the scanner's ability to make the scanning device vibrate upon a successful MRZ scan. When enabled (true), the scanner will vibrate to provide haptic feedback if the device supports it.
+The visibility of the beep toggle button, which lets the user turn the beep on or off while scanning. Visible by default.
 
 ```ts
-isVibrateEnabled?: boolean
+isBeepButtonVisible?: boolean
 ```
 
 ### isVibrateButtonVisible
 
-Determines whether the vibrate toggle button is visible on the scanning interface. When visible, users can enable or disable haptic feedback themselves during scanning.
+The visibility of the vibrate toggle button, which lets the user turn vibration on or off while scanning. Visible by default.
 
 ```ts
 isVibrateButtonVisible?: boolean
@@ -154,7 +174,7 @@ isVibrateButtonVisible?: boolean
 
 ### isFormatSelectorVisible
 
-Determines whether the document format selector is visible on the scanning interface. When visible, users can switch between document types (ID / Passport) during scanning.
+The visibility of the document format selector, which switches between ID cards, passports, or both. Visible by default.
 
 ```ts
 isFormatSelectorVisible?: boolean
@@ -162,24 +182,43 @@ isFormatSelectorVisible?: boolean
 
 ### returnDocumentImage
 
-Specifies whether the scanner captures and returns a cropped, perspective-corrected document image in [`MRZScanResult`](mrz-scan-result.md). When enabled, both the MRZ side and opposite side images (where available) are returned via `mrzSideDocumentImage` and `oppositeSideDocumentImage`.
+Whether the scan result includes the cropped, perspective-corrected document images, [`mrzSideDocumentImage`](mrz-scan-result.md#mrzsidedocumentimage) and [`oppositeSideDocumentImage`](mrz-scan-result.md#oppositesidedocumentimage). Enabled by default.
 
 ```ts
 returnDocumentImage?: boolean
 ```
 
+### returnPortraitImage
+
+Whether the scan result includes the portrait image, [`portraitImage`](mrz-scan-result.md#portraitimage). Enabled by default.
+
+```ts
+returnPortraitImage?: boolean
+```
+
 ### returnOriginalImage
 
-Specifies whether the scanner captures and returns the full camera frame in [`MRZScanResult`](mrz-scan-result.md). When enabled, the raw frames for both sides (where available) are returned via `mrzSideOriginalImage` and `oppositeSideOriginalImage`.
+Whether the scan result includes the original full-frame images, [`mrzSideOriginalImage`](mrz-scan-result.md#mrzsideoriginalimage) and [`oppositeSideOriginalImage`](mrz-scan-result.md#oppositesideoriginalimage). Disabled by default.
 
 ```ts
 returnOriginalImage?: boolean
 ```
 
-### returnPortraitImage
+**Remarks**
 
-Specifies whether the scanner extracts and returns a portrait image from the document in [`MRZScanResult`](mrz-scan-result.md), available via `portraitImage`.
+Each image is returned as a base64 JPEG string, and full frames are large. Enable this only if you need them.
+
+### isCameraPermissionPromptEnabled
+
+Whether the scanner shows its own alert or dialog when camera access is unavailable. Enabled by default.
 
 ```ts
-returnPortraitImage?: boolean
+isCameraPermissionPromptEnabled?: boolean
 ```
+
+**Remarks**
+
+When enabled, the scanner explains the problem and offers a way to grant access: **Open Settings** on iOS; on Android, **Allow camera access** while the permission can still be requested, otherwise **Open Settings**. Set it to `false` to present your own UI instead. If the scan ends without access, the denial is reported either way, as an `RS_EXCEPTION` result with [`EnumErrorCode`](error-code.md) `EC_CAMERA_PERMISSION_DENIED` (1001) or `EC_CAMERA_PERMISSION_RESTRICTED` (1002).
+
+> [!IMPORTANT]
+> The camera never starts without access, whatever this setting.
