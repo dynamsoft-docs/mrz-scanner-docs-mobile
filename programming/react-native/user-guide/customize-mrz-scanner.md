@@ -1,8 +1,8 @@
 ---
 layout: default-layout
-title: Customize MRZ Scanner - Dynamsoft MRZ Scanner React Native Edition
-description: Customize the MRZ scan settings via MRZScanConfig class when using MRZ Scanner React Native Edition
-keywords: Customize, config, MRZScanConfig, React Native
+title: Customizing the MRZ Scanner - Dynamsoft MRZ Scanner React Native Edition
+description: Customize the MRZ scan settings via the MRZScanConfig interface when using MRZ Scanner React Native Edition
+keywords: Configure, config, MRZScanConfig, React Native, customize
 breadcrumbText: Customize MRZ Scanner
 noTitleIndex: true
 needGenerateH3Content: true
@@ -11,57 +11,63 @@ needAutoGenerateSidebar: true
 
 # Customizing the MRZ Scanner
 
-When developing with `MRZScanner` (see the [User Guide](index.md)), you can add configurations via the `MRZScanConfig` class. This page will guide you on how to configure the settings.
+This page shows how to configure the MRZ Scanner through the `MRZScanConfig` interface.
 
 ## MRZScanConfig Overview
 
-The [**`MRZScanConfig`**](../api-reference/mrz-scanner-config.md) class is capable of configuring almost all customization options applicable to MRZ scanning use cases with the MRZ Scanner. The MRZ Scanner passes an `MRZScanConfig` object to `MRZScanner.launch` when starting a scan. `MRZScanConfig` contains the following properties:
+[**`MRZScanConfig`**](../api-reference/mrz-scanner-config.md) carries almost every option the MRZ Scanner exposes. Create one, set the properties you need, and pass it to `MRZScanner.launch(config)`. The scanner reads it when it starts, so a change takes effect on the next scan.
 
-1. **`license`** - the license key is the only property whose ***value must be specified when instantiating the MRZ Scanner instance***. If the license is undefined, invalid, or expired, the MRZ Scanner cannot proceed with scanning, and instead displays a pop-up error message instructing the user to contact the app administrator to resolve this license issue.
+Every property of `MRZScanConfig` is optional:
 
-2. **`documentType`** - specifies the type of document that the MRZ Scanner will recognize. This property accepts values defined in the EnumDocumentType such as `EnumDocumentType.DT_ALL`, `EnumDocumentType.DT_ID`, or `EnumDocumentType.DT_PASSPORT`. It helps the scanner to optimize its processing based on the expected document type. To learn more about the different document types that are supported, please refer to the [Supported Document Types](index.md#supported-document-types) section of the user guide.
+1. **`license`** - the **only property you must set**; every other property has a working default. An empty or blank string counts as not set. If the license is missing, invalid, or expired, the scanner shows an error telling the user to contact the app administrator.
+2. **`documentType`** (default `EnumDocumentType.DT_ALL`) - the type of document to recognize: `DT_ALL`, `DT_ID`, or `DT_PASSPORT`. See [Supported Document Types](index.md#supported-document-types).
+3. **`templateFile`** (default not set) - a custom Capture Vision template, as a JSON string or a file path on the device. Contact the [Dynamsoft Technical Support Team](https://www.dynamsoft.com/contact/){:target="_blank"} for help with templates.
+4. **`templateNodeRequire`** (default not set) - a custom template bundled with the app, as the object `require('./MyTemplate.json')` returns. Used only when `templateFile` isn't set.
+5. **`isBeepEnabled`** (default `false`) - plays a beep on a successful scan.
+6. **`isVibrateEnabled`** (default `false`) - vibrates the device on a successful scan.
+7. **`isCloseButtonVisible`** (default `true`) - shows the button that closes the scanner.
+8. **`isTorchButtonVisible`** (default `true`) - shows the flashlight toggle.
+9. **`isCameraToggleButtonVisible`** (default `true`) - shows the front/rear camera toggle.
+10. **`isBeepButtonVisible`** (default `true`) - shows the toggle that turns the beep on or off.
+11. **`isVibrateButtonVisible`** (default `true`) - shows the toggle that turns vibration on or off.
+12. **`isFormatSelectorVisible`** (default `true`) - shows the selector for ID cards, passports, or both.
+13. **`isGuideFrameVisible`** (default `true`) - shows the guide frame. Hiding it also changes what is scanned; see [Hiding the guide frame](#hiding-the-guide-frame).
+14. **`returnDocumentImage`** (default `true`) - includes the cropped document images in the result.
+15. **`returnPortraitImage`** (default `true`) - includes the portrait in the result. It also drives two-sided scanning; see [Scanning Two-Sided Documents](index.md#scanning-two-sided-documents).
+16. **`returnOriginalImage`** (default `false`) - includes the full camera frames in the result.
+17. **`isCameraPermissionPromptEnabled`** (default `true`) - shows the scanner's own prompt when camera access is unavailable; see [Handling Camera Permission](#handling-camera-permission).
 
-3. **`templateFile`** - a template file is a JSON file or JSON string that contains a series of algorithm parameter settings (called Capture Vision templates) that is usually used for very specific and customized scanning and parsing scenarios. The `templateFile` points to the location of the JSON file. The MRZ Scanner comes with a default template file, but you may choose to use a custom template to target specialized use cases. We recommend contacting the [Dynamsoft Technical Support Team](https://www.dynamsoft.com/company/contact/) for assistance with template customization.
-
-4. **`templateNodeRequire`** - supplies a template configuration as a `require`-resolved object, which is the standard way to load a bundled JSON asset in a React Native app (Metro resolves `require('./my-template.json')` at build time). Use this when you want Metro to bundle a template JSON alongside your app code. If both `templateFile` and `templateNodeRequire` are provided, `templateFile` takes precedence.
-
-5. **`isBeepEnabled`** (default value `false`) - a boolean that determines whether a beep sound is triggered upon a successful MRZ scan. When enabled (true), the scanner will play a sound to provide audible feedback.
-
-6. **`isCameraToggleButtonVisible`** (default value `false`) - a boolean that specifies whether the camera toggle button is displayed. This button lets users switch between available cameras (e.g., front and rear).
-
-7. **`isCloseButtonVisible`** (default value `true`) - a boolean to control the visibility of the close button on the scanner's UI. If true, a close button will be displayed allowing users to exit the MRZ scanning interface.
-
-8. **`isGuideFrameVisible`** (default value `true`) - serves as a toggle to show or hide the guide frame in the UI during scanning. The guide frame assists users in properly aligning the document for optimal MRZ detection. When set to true, a visual overlay is displayed on the scanning interface.
-
-9. **`isTorchButtonVisible`** (default value `true`) - determines whether the torch (flashlight) toggle button is visible on the scanning interface. Set to true to allow users to switch the device's flashlight on or off during MRZ scanning.
-
-10. **`isVibrateEnabled`** (default value `false`) - controls the scanner's ability to make the scanning device vibrate upon a successful MRZ scan. When enabled (true), the scanner will vibrate to provide haptic feedback if the device supports it.
-
-11. **`isBeepButtonVisible`** (default value `true`) - controls whether the beep toggle button is visible in the scanning UI. When visible, users can tap this button to enable or disable the beep sound directly from the scanner interface.
-
-12. **`isVibrateButtonVisible`** (default value `true`) - controls whether the vibrate toggle button is visible in the scanning UI. When visible, users can tap this button to enable or disable vibration feedback directly from the scanner interface.
-
-13. **`isFormatSelectorVisible`** (default value `true`) - controls whether the document format selector is displayed at the bottom of the scanning UI. The format selector allows users to switch between scanning ID cards, passports, or both.
-
-14. **`returnDocumentImage`** (default value `true`) - controls whether a cropped document image is included in the scan result. When enabled, `MRZScanResult.mrzSideDocumentImage` and `MRZScanResult.oppositeSideDocumentImage` will contain the document images.
-
-15. **`returnOriginalImage`** (default value `false`) - controls whether the original full-frame camera image is included in the scan result. When enabled, `MRZScanResult.mrzSideOriginalImage` and `MRZScanResult.oppositeSideOriginalImage` will contain the raw camera frames.
-
-16. **`returnPortraitImage`** (default value `true`) - controls whether the detected portrait image is included in the scan result. When enabled, `MRZScanResult.portraitImage` will contain the portrait extracted from the document.
-
-Next, we go over the different ways that these properties can be used to customize the scanner with a few examples.
+The defaults are the same on Android and iOS. The sections below show these properties in use.
 
 ## Setting the MRZ Document Type
 
-Specifies the type of document to scan, such as ID cards or passports. It also improves the processing speed and accuracy.
+### Using the API
+
+Restricting the document type improves processing speed and accuracy:
 
 ```ts
-const config = {
+const config: MRZScanConfig = {
   license: 'DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9',
-  documentType: EnumDocumentType.DT_PASSPORT, // only read passports
-} as MRZScanConfig;
-const mrzResult = await MRZScanner.launch(config);
+  documentType: EnumDocumentType.DT_PASSPORT,
+};
 ```
+
+### Using a customized template file
+
+A template is a JSON file of algorithm settings for specialized scenarios. It replaces the built-in templates, so `documentType` has no effect, and on iOS the format selector is hidden. [Contact us](https://www.dynamsoft.com/contact/){:target="_blank"} to get a customized template.
+
+1. Add the template to your project, for example as `CustomizedTemplate.json` next to `App.tsx`.
+2. Pass it with `require`, so Metro bundles it with the app:
+
+   ```ts
+   const config: MRZScanConfig = {
+     license: 'DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9',
+     templateNodeRequire: require('./CustomizedTemplate.json'),
+   };
+   ```
+
+> [!NOTE]
+> `templateFile` also accepts the template's JSON as a string, or a file path on the device. If both are set, `templateFile` wins. If the template can't be loaded, the scan ends with `RS_EXCEPTION` and a Capture Vision error code.
 
 **Related APIs**
 
@@ -72,25 +78,27 @@ const mrzResult = await MRZScanner.launch(config);
 ## Configure the UI Elements
 
 <div align="center">
-    <p><img src="../../assets/mrz-scanner-ui-341100.png" width="80%" alt="mrz-scanner"></p>
+    <p><img src="../../assets/mrz-scanner-ui-ios-362000.png" width="90%" alt="The MRZ Scanner UI with each configurable element labeled"></p>
     <p>MRZ Scanner UI</p>
 </div>
 
 The MRZ Scanner UI includes the following configurable elements:
 
-- **Close button**: Dismisses the scanner and returns the user to the previous screen.
-- **Torch button**: Turns the device flashlight on or off to improve scanning in low-light conditions.
-- **Camera toggle button**: Switches between the front and rear cameras for flexible document placement.
-- **Beep button**: Lets users enable or disable the audible beep that plays on a successful scan.
-- **Vibrate button**: Lets users enable or disable haptic vibration feedback on a successful scan.
-- **Prompt text**: A status label that updates dynamically to guide users through each step of the scanning process.
-- **Guide frame**: A viewfinder overlay that guides users in positioning the document within the camera frame.
-- **Format selector**: A bottom control bar for selecting the target document type — ID card, passport, or both.
+- **Close button**: closes the scanner and returns to the previous screen.
+- **Torch button**: turns the flashlight on or off for low light.
+- **Camera toggle button**: switches between the front and rear cameras.
+- **Beep button**: turns the success beep on or off.
+- **Vibrate button**: turns the success vibration on or off.
+- **Prompt text**: guides the user through each step of the scan.
+- **Guide frame**: shows where to place the document.
+- **Format selector**: chooses ID card, passport, or both.
 
-All UI elements are visible by default. Use the following configuration to hide any elements that are not needed for your use case:
+The scanning spinner isn't configurable; see [The Scanner Screen](index.md#the-scanner-screen) for what it means.
+
+All UI elements are visible by default. Hide the ones you don't need:
 
 ```ts
-const config = {
+const config: MRZScanConfig = {
   license: 'DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9',
   isCloseButtonVisible: false,
   isTorchButtonVisible: false,
@@ -99,9 +107,17 @@ const config = {
   isVibrateButtonVisible: false,
   isFormatSelectorVisible: false,
   isGuideFrameVisible: false,
-} as MRZScanConfig;
-const mrzResult = await MRZScanner.launch(config);
+};
 ```
+
+### Hiding the guide frame
+
+The guide frame defines the area the scanner reads, so hiding it changes behavior as well as appearance. With `isGuideFrameVisible: false`:
+
+- **The whole camera preview is scanned**, so a document elsewhere in the shot can be picked up.
+- **Each frame costs more to process**, which raises CPU load and battery use.
+- **The prompt text is hidden too**, since it's a label on the frame.
+- **The spinner and the flip prompt remain**, because the user still needs them.
 
 **Related APIs**
 
@@ -115,19 +131,18 @@ const mrzResult = await MRZScanner.launch(config);
 
 ## Enabling Haptic and Audio Feedback
 
-The MRZ Scanner can play a beep sound or vibrate the device upon a successful scan. Both are disabled by default.
-
-> [!NOTE]
-> The `isBeepEnabled` and `isVibrateEnabled` settings control the feedback *behavior*. To hide the buttons that allow users to toggle these behaviors from the scanning UI, use `isBeepButtonVisible` and `isVibrateButtonVisible`.
+The scanner can beep or vibrate on a successful scan. Both are off by default:
 
 ```ts
-const config = {
+const config: MRZScanConfig = {
   license: 'DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9',
-  isBeepEnabled: true,
-  isVibrateEnabled: true,
-} as MRZScanConfig;
-const mrzResult = await MRZScanner.launch(config);
+  isBeepEnabled: true,    // beep on a successful scan
+  isVibrateEnabled: true, // vibrate on a successful scan
+};
 ```
+
+> [!NOTE]
+> These set the starting behavior; users can still change it with the beep and vibrate buttons unless you hide them. On iOS the beep is a system sound, so the ringer's silent mode mutes it.
 
 **Related APIs**
 
@@ -138,25 +153,24 @@ const mrzResult = await MRZScanner.launch(config);
 
 ## Configure Scan Result Images
 
-By default, the scan result includes a cropped document image and a portrait image. You can control which images are returned to reduce memory usage or processing overhead for your use case.
+By default the result includes the cropped document images and the portrait. Turn off what you don't need to save memory and processing:
 
 ```ts
-const config = {
+const config: MRZScanConfig = {
   license: 'DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9',
-  returnDocumentImage: true,   // Cropped document image (default: true).
-  returnPortraitImage: true,   // Portrait image (default: true).
-  returnOriginalImage: false,  // Original full-frame image (default: false).
-} as MRZScanConfig;
-const mrzResult = await MRZScanner.launch(config);
+  returnDocumentImage: true,  // cropped document images (default: true)
+  returnPortraitImage: true,  // portrait image (default: true)
+  returnOriginalImage: false, // full camera frames (default: false)
+};
 ```
 
-Once configured, access the images from the `MRZScanResult`. Each image is an `ImageSourcePropType` and can be passed directly to a React Native `<Image>` element via its `source` prop:
+Read the images from the `MRZScanResult`. Each one is an `ImageSourcePropType` that you can pass straight to an `<Image>`'s `source` prop, or `undefined` if it wasn't requested or captured:
 
-- `mrzSideDocumentImage` - the cropped document image of the MRZ side.
-- `oppositeSideDocumentImage` - the cropped document image of the opposite side.
-- `mrzSideOriginalImage` - the original full-frame image of the MRZ side.
-- `oppositeSideOriginalImage` - the original full-frame image of the opposite side.
-- `portraitImage` - the detected portrait image.
+- `mrzSideDocumentImage` and `oppositeSideDocumentImage` - the cropped document images.
+- `mrzSideOriginalImage` and `oppositeSideOriginalImage` - the full camera frames.
+- `portraitImage` - the portrait.
+
+See [Results and Image Lifetime](index.md#results-and-image-lifetime) for how much memory they take.
 
 **Related APIs**
 
@@ -169,6 +183,50 @@ Once configured, access the images from the `MRZScanResult`. Each image is an `I
 - [`oppositeSideOriginalImage`](../api-reference/mrz-scan-result.md#oppositesideoriginalimage)
 - [`portraitImage`](../api-reference/mrz-scan-result.md#portraitimage)
 
+## Handling Camera Permission
+
+The scanner manages the camera permission for you and never opens the camera without access. Android needs no setup: the package declares the `CAMERA` permission. On iOS, the only setup is the [camera usage description](index.md#step-3-configure-the-ios-project).
+
+If access is unavailable, the scanner explains the situation and offers what can resolve it:
+
+| State | Scanner's prompt |
+| ----- | ---------------- |
+| The user denied camera access | iOS: **Open Settings**. Android: **Allow camera access** while it can still be requested, otherwise **Open Settings** |
+| Device policy restricts the camera | An explanation only; the user can't change it |
+
+If the scan ends without access, the outcome is reported as `EnumResultStatus.RS_EXCEPTION` with an `errorCode` of `EC_CAMERA_PERMISSION_DENIED` (1001) or `EC_CAMERA_PERMISSION_RESTRICTED` (1002). On Android, the scan continues if the user grants access from the prompt, and only **Cancel** reports the denial.
+
+> [!IMPORTANT]
+> On iOS, the system asks for camera access only **once per install**, and changing the permission in Settings **terminates the app**. A screen that shows a denial should keep its own route into Settings, such as a button that calls [`Linking.openSettings()`](https://reactnative.dev/docs/linking#opensettings){:target="_blank"}. The [ScanMRZ sample](../samples/index.md) shows this.
+
+### Presenting your own permission UI
+
+To replace the scanner's prompt with your own, turn it off and read the error code:
+
+```ts
+const config: MRZScanConfig = {
+  license: 'DLS2eyJvcmdhbml6YXRpb25JRCI6IjIwMDAwMSJ9',
+  isCameraPermissionPromptEnabled: false,
+};
+const result = await MRZScanner.launch(config);
+switch (result.errorCode) {
+  case EnumErrorCode.EC_CAMERA_PERMISSION_DENIED:
+    // Explain, and offer a button that calls Linking.openSettings().
+    break;
+  case EnumErrorCode.EC_CAMERA_PERMISSION_RESTRICTED:
+    // Explain that the camera is restricted; Settings can't change it.
+    break;
+}
+```
+
+The denial is still reported, and the camera still never starts without access.
+
+**Related APIs**
+
+- [`isCameraPermissionPromptEnabled`](../api-reference/mrz-scanner-config.md#iscamerapermissionpromptenabled)
+- [`EnumErrorCode`](../api-reference/error-code.md)
+- [`errorCode`](../api-reference/mrz-scan-result.md#errorcode)
+
 ## Further Customization
 
-If you have other customization requirements on the `MRZScanner` component, please contact the [Dynamsoft support team](https://www.dynamsoft.com/company/contact/).
+If you have other customization requirements for the `MRZScanner` component, contact the [Dynamsoft Support Team](https://www.dynamsoft.com/contact/){:target="_blank"}.
