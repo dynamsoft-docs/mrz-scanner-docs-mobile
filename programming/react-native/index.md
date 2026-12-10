@@ -52,7 +52,7 @@ Dynamsoft MRZ Scanner SDK React Native Edition is designed to integrate the abil
 
 ## Release Notes
 
-- [Version 3.x](release-notes/index.md)
+- [Version 3.x](release-notes/rn-3.md)
 
 ## Licensing
 
