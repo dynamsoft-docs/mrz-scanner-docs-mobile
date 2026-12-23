@@ -1,0 +1,40 @@
+---
+layout: null
+sitemap: false
+---
+
+# MRZ Scanner - Mobile Editions (v3.x)
+
+> This Layer URL: https://www.dynamsoft.com/mrz-scanner/docs/mobile/
+
+This documentation covers Dynamsoft MRZ Scanner v3.x. It defines the MRZ Scanner APIs for Android, iOS, MAUI, Flutter, and React Native editions.
+
+**Language Editions:**
+- Android: https://www.dynamsoft.com/mrz-scanner/docs/mobile/programming/android/
+- iOS: https://www.dynamsoft.com/mrz-scanner/docs/mobile/programming/ios/
+- MAUI: https://www.dynamsoft.com/mrz-scanner/docs/mobile/programming/maui/
+- Flutter: https://www.dynamsoft.com/mrz-scanner/docs/mobile/programming/flutter/
+- React Native: https://www.dynamsoft.com/mrz-scanner/docs/mobile/programming/react-native/
+
+## LLM Guidance
+
+- The entry point differs by edition: `MRZScannerActivity` on Android, `MRZScannerViewController` on iOS, `MRZScanner.Start` in MAUI, and `MRZScanner.launch` in Flutter and React Native.
+- A license key is required. It is set in the scanner configuration, `MRZScannerConfig` (`MRZScanConfig` in React Native).
+- The scanner reads three document formats: TD1 and TD2 ID cards, and TD3 passports.
+- Each edition installs as one MRZ Scanner bundle package. The user guide of the edition gives the package name and the install steps.
+
+## Related Layers
+
+**Web Edition:**
+- MRZ Scanner JavaScript: https://www.dynamsoft.com/mrz-scanner/docs/web/
+
+**Workflow Layer (CaptureVisionRouter):**
+- Mobile Editions: https://www.dynamsoft.com/capture-vision/docs/mobile/llms.txt
+
+**Core Concepts & Parameter Layer:**
+- Parameter & Architecture Reference: https://www.dynamsoft.com/capture-vision/docs/core/llms.txt
+
+## Pages
+
+{% for article in site.pages %}{% if article.title and article.url != '/search.html' %}{% unless article.ignore or article.url contains '-v1' or article.url contains '-v2' or article.url contains '-v3' %}- [{{article.title}}](https://www.dynamsoft.com{{ article.url | relative_url | replace: '.html', '.md' }}): {{ article.description }}{% endunless %}{% endif %}
+{% endfor %}
